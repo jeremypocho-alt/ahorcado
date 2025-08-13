@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego del Ahorcado</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #eef2f3;
+        text-align: center;
+        padding: 20px;
+    }
+    h1 {
+        color: #333;
+    }
+    #palabra {
+        font-size: 2em;
+        letter-spacing: 10px;
+        margin: 20px 0;
+    }
+    #letras {
+        margin: 20px 0;
+    }
+    button {
+        margin: 5px;
+        padding: 10px 15px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        background-color: #3498db;
+        color: white;
+        border-radius: 5px;
+        transition: 0.3s;
+    }
+    button:hover:enabled {
+        background-color: #2980b9;
+    }
+    button:disabled {
+        background-color: #95a5a6;
+        cursor: not-allowed;
+    }
+    #intentos {
+        font-weight: bold;
+    }
+    canvas {
+        background: white;
+        border: 2px solid #333;
+        margin-top: 20px;
+    }
+    #mensaje {
+        font-size: 1.5em;
+        margin-top: 20px;
+    }
+</style>
+</head>
+<body>
+
+<h1>Juego del Ahorcado</h1>
+<canvas id="ahorcado" width="200" height="200"></canvas>
+<p id="palabra"></p>
+<p>Intentos restantes: <span id="intentos"></span></p>
+<div id="letras"></div>
+<p id="mensaje"></p>
+
+<script>
+    const palabras = ["PROGRAMAR", "JAVASCRIPT", "GITHUB", "AHORCADO", "DESARROLLO", "CODIGO", "INTERNET"];
+    let palabraSecreta = palabras[Math.floor(Math.random() * palabras.length)];
+    let palabraMostrar = "_".repeat(palabraSecreta.length).split("");
+    let intentos = 6;
+
+    const palabraElem = document.getElementById("palabra");
+    const intentosElem = document.getElementById("intentos");
+    const letrasElem = document.getElementById("letras");
+    const mensajeElem = document.getElementById("mensaje");
+    const canvas = document.getElementById("ahorcado");
+    const ctx = canvas.getContext("2d");
+
+    palabraElem.textContent = palabraMostrar.join(" ");
+    intentosElem.textContent = intentos;
+
+    // Crear botones de letras
+    for (let i = 65; i <= 90; i++) {
+        const letra = String.fromCharCode(i);
+        const btn = document.createElement("button");
+        btn.textContent = letra;
+        btn.onclick = () => adivinarLetra(letra, btn);
+        letrasElem.appendChild(btn);
+    }
+
+    function adivinarLetra(letra, btn) {
+        btn.disabled = true;
+        if (palabraSecreta.includes(letra)) {
+            for (let i = 0; i < palabraSecreta.length; i++) {
+                if (palabraSecreta[i] === letra) {
+                    palabraMostrar[i] = letra;
+                }
+            }
+        } else {
+            intentos--;
+            dibujarAhorcado(6 - intentos);
+        }
+
+        palabraElem.textContent = palabraMostrar.join(" ");
+        intentosElem.textContent = intentos;
+
+        if (!palabraMostrar.includes("_")) {
+            mensajeElem.textContent = "🎉 ¡Ganaste!";
+            desactivarBotones();
+        }
+        if (intentos === 0) {
+            mensajeElem.textContent = `💀 Perdiste. La palabra era: ${palabraSecreta}`;
+            desactivarBotones();
+        }
+    }
+
+    function desactivarBotones() {
+        const botones = letrasElem.querySelectorAll("button");
+        botones.forEach(b => b.disabled = true);
+    }
+
+    // Dibujo del ahorcado paso a paso
+    function dibujarAhorcado(paso) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#333";
+        if (paso === 1) { // Base
+            ctx.beginPath();
+            ctx.moveTo(10, 190);
+            ctx.lineTo(190, 190);
+            ctx.stroke();
+        }
+        if (paso === 2) { // Poste vertical
+            ctx.beginPath();
+            ctx.moveTo(50, 190);
+            ctx.lineTo(50, 20);
+            ctx.stroke();
+        }
+        if (paso === 3) { // Poste horizontal
+            ctx.beginPath();
+            ctx.moveTo(50, 20);
+            ctx.lineTo(150, 20);
+            ctx.stroke();
+        }
+        if (paso === 4) { // Cuerda
+            ctx.beginPath();
+            ctx.moveTo(150, 20);
+            ctx.lineTo(150, 50);
+            ctx.stroke();
+        }
+        if (paso === 5) { // Cabeza
+            ctx.beginPath();
+            ctx.arc(150, 65, 15, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        if (paso === 6) { // Cuerpo
+            ctx.beginPath();
+            ctx.moveTo(150, 80);
+            ctx.lineTo(150, 130);
+            ctx.stroke();
+            // Brazos
+            ctx.moveTo(150, 90);
+            ctx.lineTo(130, 110);
+            ctx.moveTo(150, 90);
+            ctx.lineTo(170, 110);
+            // Piernas
+            ctx.moveTo(150, 130);
+            ctx.lineTo(130, 160);
+            ctx.moveTo(150, 130);
+            ctx.lineTo(170, 160);
+            ctx.stroke();
+        }
+    }
+</script>
+
+</body>
+</html>
